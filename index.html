@@ -1,34 +1,280 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TikTok Classic Stable</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="mobile-web-app-capable" content="yes">
+<title>RuTok</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+#feed{height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;scroll-behavior:smooth}
+#feed::-webkit-scrollbar{display:none}
+.video-slide{height:100dvh;scroll-snap-align:start;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
+.video-slide video{width:100%;height:100%;object-fit:cover}
+.overlay{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:50px 14px 78px;background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,transparent 20%,transparent 70%,rgba(0,0,0,.7) 100%)}
+.top-bar{display:flex;gap:20px;font-size:15px;font-weight:600;justify-content:center;color:rgba(255,255,255,.55);pointer-events:auto}
+.top-bar .active{color:#fff}
+.bottom-info{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.user-info{pointer-events:auto;max-width:68%}
+.user-info .username{font-weight:700;font-size:16px;margin-bottom:6px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.user-info .caption{font-size:14px;line-height:1.3;margin-bottom:6px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.user-info .music{font-size:12px;display:flex;align-items:center;gap:4px;opacity:.9}
+.actions{display:flex;flex-direction:column;gap:14px;align-items:center;pointer-events:auto}
+.action-btn{background:none;border:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:11px;font-family:inherit;padding:0}
+.action-btn .icon{font-size:30px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.action-btn .count{font-weight:600;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.action-btn.liked .icon{color:#fe2c55;filter:drop-shadow(0 1px 3px rgba(254,44,85,.5))}
+.avatar-action{width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#fe2c55,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;padding:6px 0 calc(8px + env(safe-area-inset-bottom));z-index:10}
+.nav-item{background:none;border:none;color:#999;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font-family:inherit;padding:4px 10px}
+.nav-item.active{color:#fff}
+.nav-item .icon{font-size:22px;line-height:1}
+.nav-item.upload{background:#fe2c55;color:#fff;border-radius:8px;padding:4px 14px;box-shadow:0 0 12px rgba(254,44,85,.5)}
+.nav-item.upload .icon{font-size:20px;font-weight:700}
+.empty{display:flex;align-items:center;justify-content:center;height:100dvh;text-align:center;padding:20px;color:#666;font-size:14px;flex-direction:column;gap:10px}
+#comment-modal{position:fixed;bottom:0;left:0;right:0;height:70dvh;background:#1a1a1a;border-radius:16px 16px 0 0;transform:translateY(100%);transition:transform .25s;z-index:20;display:flex;flex-direction:column}
+#comment-modal.open{transform:translateY(0)}
+.modal-header{padding:14px 16px;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600}
+.modal-close{background:none;border:none;color:#aaa;font-size:24px;cursor:pointer;padding:0;line-height:1}
+.comments-list{flex:1;overflow-y:auto;padding:10px 16px}
+.comment{padding:8px 0;font-size:13px;border-bottom:1px solid #222}
+.comment .cu{font-weight:600;margin-bottom:2px;color:#fe2c55}
+.comment .ct{color:#ddd;line-height:1.3}
+.comment-form{padding:10px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #333;display:flex;gap:8px}
+.comment-form input{flex:1;background:#222;border:none;border-radius:20px;padding:10px 14px;color:#fff;font-size:14px;outline:none;font-family:inherit}
+.comment-form button{background:#fe2c55;border:none;color:#fff;border-radius:20px;padding:0 16px;font-weight:600;cursor:pointer;font-family:inherit}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:15;opacity:0;pointer-events:none;transition:opacity .25s}
+.backdrop.open{opacity:1;pointer-events:auto}
+#toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:10px 20px;border-radius:24px;font-size:13px;z-index:100;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+#toast.show{opacity:1}
+</style>
 </head>
 <body>
-    <div class="app-wrapper">
-        <main id="s-feed" class="screen active"></main>
 
-        <section id="s-profile" class="screen">
-            <div class="profile-meta">
-                <div class="user-avatar"></div>
-                <h2>@my_account</h2>
-                <div class="stats"><b>0</b> Подписчиков · <b id="p-count">0</b> Видео</div>
-            </div>
-            <div class="video-grid" id="p-grid"></div>
-        </section>
+<div id="feed"><div class="empty">Загрузка...</div></div>
 
-        <nav class="main-nav">
-            <div class="nav-btn" onclick="goTo('feed')"><i class="fas fa-home"></i></div>
-            <div class="nav-btn upload" onclick="document.getElementById('file-in').click()">+</div>
-            <div class="nav-btn" onclick="goTo('profile')"><i class="fas fa-user"></i></div>
-        </nav>
-    </div>
+<nav class="bottom-nav">
+  <button class="nav-item active"><span class="icon">⌂</span>Главная</button>
+  <button class="nav-item"><span class="icon">🔍</span>Поиск</button>
+  <a class="nav-item upload" href="upload.html" style="text-decoration:none"><span class="icon">+</span></a>
+  <button class="nav-item"><span class="icon">✉</span>Входящие</button>
+  <button class="nav-item"><span class="icon">👤</span>Профиль</button>
+</nav>
 
-    <input type="file" id="file-in" accept="video/*" hidden onchange="handleNewVideo(event)">
+<div class="backdrop" id="backdrop"></div>
 
-    <script src="script.js"></script>
+<div id="comment-modal">
+  <div class="modal-header">
+    <span id="comment-count">Комментарии</span>
+    <button class="modal-close" onclick="closeComments()">×</button>
+  </div>
+  <div class="comments-list" id="comments-list"></div>
+  <form class="comment-form" onsubmit="submitComment(event)">
+    <input id="comment-input" placeholder="Добавить комментарий..." autocomplete="off" maxlength="300">
+    <button type="submit">→</button>
+  </form>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const VIDEOS_URL = 'videos.json';
+const STORAGE_LIKES = 'rutok_likes';
+const STORAGE_COMMENTS = 'rutok_comments';
+const STORAGE_USER = 'rutok_username';
+
+let videos = [];
+let currentVideoId = null;
+
+async function loadVideos() {
+  try {
+    const res = await fetch(VIDEOS_URL + '?v=' + Date.now());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    videos = await res.json();
+  } catch (e) {
+    console.error(e);
+    videos = [];
+  }
+  renderFeed();
+}
+
+function renderFeed() {
+  const feed = document.getElementById('feed');
+  feed.innerHTML = '';
+  if (!videos.length) {
+    feed.innerHTML = '<div class="empty"><div style="font-size:40px">📱</div><div>Пока нет видео.<br>Нажми <b>+</b> внизу чтобы загрузить</div></div>';
+    return;
+  }
+  const likes = JSON.parse(localStorage.getItem(STORAGE_LIKES) || '{}');
+  const comments = JSON.parse(localStorage.getItem(STORAGE_COMMENTS) || '{}');
+
+  videos.slice().reverse().forEach((v, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'video-slide';
+    slide.dataset.id = v.id;
+
+    const video = document.createElement('video');
+    video.src = v.src;
+    video.loop = true;
+    video.muted = false;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.preload = i === 0 ? 'auto' : 'metadata';
+    video.addEventListener('click', () => {
+      if (video.paused) { video.play().catch(()=>{}); video.controls = false; }
+      else video.pause();
+    });
+    video.addEventListener('loadeddata', () => { if (i === 0) video.play().catch(()=>{}); });
+
+    const liked = !!(likes[v.id]);
+    const likeCount = (v.likes || 0) + (liked ? 1 : 0);
+    const commentCount = (comments[v.id] || []).length;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.innerHTML = `
+      <div class="top-bar">
+        <span>Подписки</span>
+        <span class="active">Рекомендации</span>
+      </div>
+      <div class="bottom-info">
+        <div class="user-info">
+          <div class="username">${esc(v.user || '@user')}</div>
+          <div class="caption">${esc(v.caption || '')}</div>
+          <div class="music">♪ ${esc(v.music || 'оригинальный звук')}</div>
+        </div>
+        <div class="actions">
+          <div class="avatar-action">${esc((v.user || 'U').replace('@','').charAt(0).toUpperCase())}</div>
+          <button class="action-btn like-btn ${liked?'liked':''}">
+            <span class="icon">${liked?'❤️':'🤍'}</span>
+            <span class="count">${likeCount}</span>
+          </button>
+          <button class="action-btn comment-btn">
+            <span class="icon">💬</span>
+            <span class="count">${commentCount}</span>
+          </button>
+          <button class="action-btn share-btn">
+            <span class="icon">↗</span>
+            <span class="count">${v.shares || 0}</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    slide.appendChild(video);
+    slide.appendChild(overlay);
+
+    overlay.querySelector('.like-btn').onclick = () => toggleLike(v.id);
+    overlay.querySelector('.comment-btn').onclick = () => openComments(v.id);
+    overlay.querySelector('.share-btn').onclick = () => shareVideo(v);
+
+    feed.appendChild(slide);
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const video = entry.target.querySelector('video');
+      if (!video) return;
+      if (entry.isIntersecting && entry.intersectionRatio > 0.6) {
+        video.play().catch(()=>{});
+      } else {
+        video.pause();
+      }
+    });
+  }, { threshold: [0, 0.6, 1] });
+
+  document.querySelectorAll('.video-slide').forEach(s => observer.observe(s));
+}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function toggleLike(id) {
+  const likes = JSON.parse(localStorage.getItem(STORAGE_LIKES) || '{}');
+  if (likes[id]) delete likes[id]; else likes[id] = true;
+  localStorage.setItem(STORAGE_LIKES, JSON.stringify(likes));
+  const slide = document.querySelector(`.video-slide[data-id="${id}"]`);
+  if (!slide) return;
+  const btn = slide.querySelector('.like-btn');
+  const v = videos.find(x => x.id === id);
+  const isLiked = !!likes[id];
+  btn.classList.toggle('liked', isLiked);
+  btn.querySelector('.icon').textContent = isLiked ? '❤️' : '🤍';
+  btn.querySelector('.count').textContent = (v.likes || 0) + (isLiked ? 1 : 0);
+}
+
+function openComments(id) {
+  currentVideoId = id;
+  const comments = JSON.parse(localStorage.getItem(STORAGE_COMMENTS) || '{}');
+  const list = comments[id] || [];
+  const box = document.getElementById('comments-list');
+  box.innerHTML = '';
+  document.getElementById('comment-count').textContent = `Комментарии (${list.length})`;
+  if (!list.length) {
+    box.innerHTML = '<div style="color:#666;text-align:center;padding:30px;font-size:13px;">Пока нет комментариев</div>';
+  } else {
+    list.forEach(c => {
+      const d = document.createElement('div');
+      d.className = 'comment';
+      d.innerHTML = `<div class="cu">${esc(c.user)}</div><div class="ct">${esc(c.text)}</div>`;
+      box.appendChild(d);
+    });
+  }
+  document.getElementById('comment-modal').classList.add('open');
+  document.getElementById('backdrop').classList.add('open');
+}
+
+function closeComments() {
+  document.getElementById('comment-modal').classList.remove('open');
+  document.getElementById('backdrop').classList.remove('open');
+  currentVideoId = null;
+}
+
+function submitComment(e) {
+  e.preventDefault();
+  if (!currentVideoId) return;
+  const inp = document.getElementById('comment-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  const comments = JSON.parse(localStorage.getItem(STORAGE_COMMENTS) || '{}');
+  comments[currentVideoId] = comments[currentVideoId] || [];
+  const user = localStorage.getItem(STORAGE_USER) || '@я';
+  comments[currentVideoId].push({ user, text, ts: Date.now() });
+  localStorage.setItem(STORAGE_COMMENTS, JSON.stringify(comments));
+  inp.value = '';
+  openComments(currentVideoId);
+  const slide = document.querySelector(`.video-slide[data-id="${currentVideoId}"]`);
+  if (slide) slide.querySelector('.comment-btn .count').textContent = comments[currentVideoId].length;
+}
+
+async function shareVideo(v) {
+  const url = location.origin + location.pathname + '#' + v.id;
+  try {
+    if (navigator.share) await navigator.share({ title: 'RuTok', text: v.caption || 'Смотри видео!', url });
+    else { await navigator.clipboard.writeText(url); showToast('Ссылка скопирована'); }
+  } catch (e) {}
+}
+
+function showToast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function scrollToHash() {
+  const id = location.hash.slice(1);
+  if (!id) return;
+  const el = document.querySelector(`.video-slide[data-id="${id}"]`);
+  if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 300);
+}
+
+loadVideos().then(scrollToHash);
+document.getElementById('backdrop').onclick = closeComments;
+</script>
 </body>
 </html>
